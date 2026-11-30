@@ -2,14 +2,20 @@
 Clean the Kaggle phishing corpora and write fixed train/val/test splits.
 
 Outputs (all under Data/prepared/):
-  all/{train,val,test}.csv     all 6 source corpora (Exp 1, Exp 3)
-  sender/{train,val,test}.csv  only the 4 corpora with sender info, rows with a
-                               sender domain (Exp 2)
+  all/{train,val,test}.csv         all 6 source corpora (Exp 1, Exp 3)
+  all_nostop/{train,val,test}.csv  same emails and splits as all/, with stop
+                                   words removed from subject and body
+  sender/{train,val,test}.csv      only the 4 corpora with sender info, rows with
+                                   a sender domain (Exp 2)
 
 Columns: sender_domain, subject, body, urls, label, source
 
 The sender splits are subsets of the matching "all" splits, so no email is in
 train for one dataset and in test for the other.
+
+Enron and Ling were pre-tokenized before release, so their email addresses look
+like "jane @ mail . example . com". Both that form and the normal form are
+reduced to the domain.
 
 phishing_email.csv is not used: it is the same 6 corpora already merged and
 preprocessed, with no source column.
@@ -22,7 +28,7 @@ import random
 import re
 import unicodedata
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from email.utils import parseaddr
 from pathlib import Path
 
@@ -42,8 +48,43 @@ URL_RE = re.compile(r"\b(?:https?://|www\.)[^\s<>]+")
 NUM_RE = re.compile(r"\d+")
 WORD_RE = re.compile(r"\w+")
 EMAIL_RE = re.compile(r"\b[\w.+-]+@([\w-]+(?:\.[\w-]+)+)\b")
+# Pre-tokenized form used by Enron/Ling: "john . smith @ mail . example . com".
+# The TLD must be letters so things like "gas @ 3 . 50" are left alone.
+SPACED_EMAIL_RE = re.compile(
+    r"\b(?:[\w+-]+ \. )*[\w+-]+ @ ((?:[\w-]+ \. )+[a-zA-Z]{2,})\b"
+)
 DOMAIN_RE = re.compile(r"^[\w-]+(?:\.[\w-]+)+$")
 HTML_TAG_RE = re.compile(r"<\s*/?\s*[a-zA-Z][^>]*>")
+
+# Leftover message headers / MIME boilerplate inside bodies (Ling has these in
+# both normal and pre-tokenized form). Spaces are optional so both match.
+_S = r"\s?"
+HEADER_RES = [
+    re.compile(rf"content{_S}-{_S}length{_S}:{_S}\d+", re.I),
+    re.compile(rf"mime{_S}-{_S}version{_S}:{_S}1{_S}\.{_S}0", re.I),
+    re.compile(rf"content{_S}-{_S}transfer{_S}-{_S}encoding{_S}:{_S}[\w-]+(?:{_S}-{_S}\w+)*", re.I),
+    re.compile(
+        rf"content{_S}-{_S}type{_S}:{_S}[\w-]+{_S}/{_S}[\w-]+(?:{_S}-{_S}\w+)*"
+        rf"(?:{_S};{_S}(?:charset|boundary|name|format){_S}={_S}(?:\"[^\"]*\"|[^\s;]+))*",
+        re.I,
+    ),
+    re.compile(r"this is a multi-part message in mime format\s?\.?", re.I),
+]
+
+# NLTK's English stop-word list, minus negations ("not", "no", "nor", "don't",
+# ...) because they flip meaning ("do not click" vs "click").
+STOP_WORDS = frozenset("""
+i me my myself we our ours ourselves you you're you've you'll you'd your yours
+yourself yourselves he him his himself she she's her hers herself it it's its
+itself they them their theirs themselves what which who whom this that that'll
+these those am is are was were be been being have has had having do does did
+doing a an the and but if or because as until while of at by for with about
+against between into through during before after above below to from up down
+in out on off over under again further then once here there when where why how
+all any both each few more most other some such only own same so than too very
+s t can will just should should've now d ll m o re ve y ma
+""".split())
+PUNCT = "\"'`.,;:!?()[]{}<>*-_=+/\\|~^"
 
 
 @dataclass(frozen=True)
@@ -82,13 +123,30 @@ def extract_domain(sender: str) -> str:
 
 
 def clean_text(text: str) -> str:
-    """Strip HTML, reduce email addresses to their domain, tidy whitespace."""
+    """Strip HTML and header junk, reduce email addresses to their domain, tidy whitespace."""
     if HTML_TAG_RE.search(text):
         text = HTML_TAG_RE.sub(" ", text)
     text = html.unescape(text)
+    for header_re in HEADER_RES:
+        text = header_re.sub(" ", text)
     text = EMAIL_RE.sub(lambda m: m.group(1).lower(), text)
+    text = SPACED_EMAIL_RE.sub(lambda m: m.group(1).replace(" . ", ".").lower(), text)
     lines = (" ".join(line.split()) for line in text.splitlines())
     return "\n".join(line for line in lines if line).strip()
+
+
+def remove_stopwords(text: str) -> str:
+    """Drop stop words, keeping punctuation tokens and line breaks."""
+    kept_lines = []
+    for line in text.splitlines():
+        words = [w for w in line.split() if w.lower().strip(PUNCT) not in STOP_WORDS]
+        if words:
+            kept_lines.append(" ".join(words))
+    return "\n".join(kept_lines)
+
+
+def without_stopwords(email: Email) -> Email:
+    return replace(email, subject=remove_stopwords(email.subject), body=remove_stopwords(email.body))
 
 
 # ---------------------------------------------------------------- loading
@@ -208,6 +266,11 @@ def main():
     unique = deduplicate(emails)
     all_splits = split_groups(group_templates(unique), seed=SEED)
     write_splits(all_splits, "all")
+
+    nostop_splits = {
+        split: [without_stopwords(e) for e in rows] for split, rows in all_splits.items()
+    }
+    write_splits(nostop_splits, "all_nostop")
 
     sender_sources = {f.removesuffix(".csv") for f in SENDER_FILES}
     sender_splits = {
