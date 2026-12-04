@@ -1,0 +1,6 @@
+# packages used by src/train_source_generalization.ipynb
+# for CUDA-enabled PyTorch, go to: https://pytorch.org/get-started/locally/
+torch
+transformers
+matplotlib
+ipykernel
