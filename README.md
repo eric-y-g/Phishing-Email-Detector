@@ -15,6 +15,9 @@ The source is the [Kaggle phishing email dataset](https://www.kaggle.com/dataset
 - `Data/prepared/all_nostop/`: the same emails and splits, with stop words removed
 - `Data/prepared/sender/`: the 4 corpora with sender info (domain only)
 
+to train, import `src/train.py` from a notebook in `src/`, e.g. `src/sender_ablation.ipynb`.
+Results go to `Data/results/`.
+
 <!--the stuff above doesn't matter -->
 
 <!-- Introduction -->
