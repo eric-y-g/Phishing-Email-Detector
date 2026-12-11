@@ -1,0 +1,7 @@
+folder name format:
+e=epochs
+b=batch size
+l=max length
+r=learning rate
+
+number after each is value used during training
