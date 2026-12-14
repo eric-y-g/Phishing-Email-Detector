@@ -1,0 +1,146 @@
+{
+  "config": {
+    "dataset": "sender",
+    "fields": [
+      "sender",
+      "subject",
+      "body"
+    ],
+    "train": "all",
+    "model_name": "distilbert-base-uncased",
+    "epochs": 3,
+    "batch_size": 8,
+    "learning_rate": 2e-05,
+    "max_length": 512,
+    "sender_tokens": 30,
+    "seed": 42,
+    "save_predictions": true,
+    "limit": null
+  },
+  "model": "distilbert-base-uncased",
+  "input_fields": [
+    "sender",
+    "subject",
+    "body"
+  ],
+  "max_length": 512,
+  "epochs": 3,
+  "batch_size": 8,
+  "learning_rate": 2e-05,
+  "selection_metric": "validation F1",
+  "test_metric_positive_label": 1,
+  "device": "cuda",
+  "results": [
+    {
+      "training_source": "all",
+      "training_sources": [
+        "CEAS_08",
+        "Nazario",
+        "Nigerian_Fraud",
+        "SpamAssasin"
+      ],
+      "train_count": 31730,
+      "validation_count": 6784,
+      "best_epoch": 3,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.05894044499608474,
+          "train_accuracy": 0.9852820674440592,
+          "validation_loss": 0.02811869720017647,
+          "validation_accuracy": 0.9924823113207547,
+          "validation_f1": 0.9928521373510861
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.016935213189552375,
+          "train_accuracy": 0.9965647652064292,
+          "validation_loss": 0.024490803561095488,
+          "validation_accuracy": 0.9954304245283019,
+          "validation_f1": 0.995663729192894
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.010010684468721538,
+          "train_accuracy": 0.9981720768988339,
+          "validation_loss": 0.032908180668614416,
+          "validation_accuracy": 0.9961674528301887,
+          "validation_f1": 0.9963595631475777
+        }
+      ],
+      "test_mixed": {
+        "count": 6848,
+        "accuracy": 0.9963492990654206,
+        "precision": 0.9969771915361363,
+        "recall": 0.9961559582646897,
+        "f1": 0.9965664057135009,
+        "confusion_matrix": {
+          "true_positive": 3628,
+          "false_positive": 11,
+          "true_negative": 3195,
+          "false_negative": 14
+        },
+        "loss": 0.023197822254734254
+      },
+      "test_other_sources": null,
+      "test_by_source": {
+        "CEAS_08": {
+          "count": 5308,
+          "accuracy": 0.997550866616428,
+          "precision": 0.9970566593083149,
+          "recall": 0.998158379373849,
+          "f1": 0.9976072151665747,
+          "confusion_matrix": {
+            "true_positive": 2710,
+            "false_positive": 8,
+            "true_negative": 2585,
+            "false_negative": 5
+          },
+          "loss": 0.016538684420043744
+        },
+        "Nazario": {
+          "count": 228,
+          "accuracy": 0.9912280701754386,
+          "precision": 1.0,
+          "recall": 0.9912280701754386,
+          "f1": 0.9955947136563876,
+          "confusion_matrix": {
+            "true_positive": 226,
+            "false_positive": 0,
+            "true_negative": 0,
+            "false_negative": 2
+          },
+          "loss": 0.05457875135619205
+        },
+        "Nigerian_Fraud": {
+          "count": 444,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "confusion_matrix": {
+            "true_positive": 444,
+            "false_positive": 0,
+            "true_negative": 0,
+            "false_negative": 0
+          },
+          "loss": 4.620650033020128e-06
+        },
+        "SpamAssasin": {
+          "count": 868,
+          "accuracy": 0.988479262672811,
+          "precision": 0.9880478087649402,
+          "recall": 0.9725490196078431,
+          "f1": 0.9802371541501976,
+          "confusion_matrix": {
+            "true_positive": 248,
+            "false_positive": 3,
+            "true_negative": 610,
+            "false_negative": 7
+          },
+          "loss": 0.0675407177661308
+        }
+      }
+    }
+  ]
+}
