@@ -244,7 +244,10 @@ def train_one(config, train_rows, val_rows, collate, device, seed, name):
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
 
-    model = AutoModelForSequenceClassification.from_pretrained(config.model_name, num_labels=2).to(device)
+    model = AutoModelForSequenceClassification.from_pretrained(
+        config.model_name,
+        num_labels=2,
+        trust_remote_code=True).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=config.learning_rate)
     train_loader = DataLoader(train_rows, batch_size=config.batch_size, shuffle=True,
                               collate_fn=collate, generator=torch.Generator().manual_seed(seed))
@@ -302,7 +305,7 @@ def train_and_evaluate(config: TrainConfig, output_path: Optional[Path] = None) 
           f"{len(test_rows):,} test. Fields: {', '.join(config.fields)}. "
           f"{len(runs)} model(s) to train. Device: {device}.", flush=True)
 
-    tokenizer = AutoTokenizer.from_pretrained(config.model_name)
+    tokenizer = AutoTokenizer.from_pretrained(config.model_name, trust_remote_code=True)
 
     def collate(rows):
         return encode_batch(tokenizer, rows, config.fields, config.max_length, config.sender_tokens)
