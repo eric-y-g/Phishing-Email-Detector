@@ -1,0 +1,190 @@
+{
+  "config": {
+    "dataset": "all",
+    "fields": [
+      "subject",
+      "body"
+    ],
+    "train": "all",
+    "model_name": "distilbert-base-uncased",
+    "epochs": 5,
+    "batch_size": 8,
+    "learning_rate": 5e-05,
+    "max_length": 512,
+    "sender_tokens": 30,
+    "seed": 42,
+    "save_predictions": true,
+    "limit": null
+  },
+  "model": "distilbert-base-uncased",
+  "input_fields": [
+    "subject",
+    "body"
+  ],
+  "max_length": 512,
+  "epochs": 5,
+  "batch_size": 8,
+  "learning_rate": 5e-05,
+  "selection_metric": "validation F1",
+  "test_metric_positive_label": 1,
+  "device": "cuda",
+  "results": [
+    {
+      "training_source": "all",
+      "training_sources": [
+        "CEAS_08",
+        "Enron",
+        "Ling",
+        "Nazario",
+        "Nigerian_Fraud",
+        "SpamAssasin"
+      ],
+      "train_count": 55254,
+      "validation_count": 11836,
+      "best_epoch": 4,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.07879732312318714,
+          "train_accuracy": 0.980508198501466,
+          "validation_loss": 0.07427912541497599,
+          "validation_accuracy": 0.9885941196350119,
+          "validation_f1": 0.9887302779864763
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.036461327686639476,
+          "train_accuracy": 0.9929416874796395,
+          "validation_loss": 0.06802168533176305,
+          "validation_accuracy": 0.9888475836431226,
+          "validation_f1": 0.9888720283257462
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.0427710327291328,
+          "train_accuracy": 0.991729105585116,
+          "validation_loss": 0.13258409176974637,
+          "validation_accuracy": 0.9757519432240622,
+          "validation_f1": 0.976290788930194
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.03352653775802535,
+          "train_accuracy": 0.9935570275455171,
+          "validation_loss": 0.0625692994155428,
+          "validation_accuracy": 0.9917201757350457,
+          "validation_f1": 0.9917550058892816
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.1269464986930856,
+          "train_accuracy": 0.9551163716653998,
+          "validation_loss": 0.21917635900923374,
+          "validation_accuracy": 0.9498986143967557,
+          "validation_f1": 0.9477579067923532
+        }
+      ],
+      "test_mixed": {
+        "count": 11834,
+        "accuracy": 0.9903667399019773,
+        "precision": 0.9910774410774411,
+        "recall": 0.9897444519166106,
+        "f1": 0.9904104979811575,
+        "confusion_matrix": {
+          "true_positive": 5887,
+          "false_positive": 53,
+          "true_negative": 5833,
+          "false_negative": 61
+        },
+        "loss": 0.0730247577708685
+      },
+      "test_other_sources": null,
+      "test_by_source": {
+        "CEAS_08": {
+          "count": 5403,
+          "accuracy": 0.9948176938737738,
+          "precision": 0.9939630681818182,
+          "recall": 0.9960854092526691,
+          "f1": 0.9950231070031995,
+          "confusion_matrix": {
+            "true_positive": 2799,
+            "false_positive": 17,
+            "true_negative": 2576,
+            "false_negative": 11
+          },
+          "loss": 0.0357443176252643
+        },
+        "Enron": {
+          "count": 4413,
+          "accuracy": 0.9868570133695899,
+          "precision": 0.9894179894179894,
+          "recall": 0.9827998088867654,
+          "f1": 0.986097794822627,
+          "confusion_matrix": {
+            "true_positive": 2057,
+            "false_positive": 22,
+            "true_negative": 2298,
+            "false_negative": 36
+          },
+          "loss": 0.1074191497150997
+        },
+        "Ling": {
+          "count": 428,
+          "accuracy": 0.9742990654205608,
+          "precision": 0.9253731343283582,
+          "recall": 0.9117647058823529,
+          "f1": 0.9185185185185185,
+          "confusion_matrix": {
+            "true_positive": 62,
+            "false_positive": 5,
+            "true_negative": 355,
+            "false_negative": 6
+          },
+          "loss": 0.18268440240347436
+        },
+        "Nazario": {
+          "count": 232,
+          "accuracy": 0.9870689655172413,
+          "precision": 1.0,
+          "recall": 0.9870689655172413,
+          "f1": 0.9934924078091106,
+          "confusion_matrix": {
+            "true_positive": 229,
+            "false_positive": 0,
+            "true_negative": 0,
+            "false_negative": 3
+          },
+          "loss": 0.09652855479274375
+        },
+        "Nigerian_Fraud": {
+          "count": 490,
+          "accuracy": 0.9979591836734694,
+          "precision": 1.0,
+          "recall": 0.9979591836734694,
+          "f1": 0.9989785495403473,
+          "confusion_matrix": {
+            "true_positive": 489,
+            "false_positive": 0,
+            "true_negative": 0,
+            "false_negative": 1
+          },
+          "loss": 0.022852056001863033
+        },
+        "SpamAssasin": {
+          "count": 868,
+          "accuracy": 0.9850230414746544,
+          "precision": 0.9653846153846154,
+          "recall": 0.984313725490196,
+          "f1": 0.974757281553398,
+          "confusion_matrix": {
+            "true_positive": 251,
+            "false_positive": 9,
+            "true_negative": 604,
+            "false_negative": 4
+          },
+          "loss": 0.09818740928214689
+        }
+      }
+    }
+  ]
+}
