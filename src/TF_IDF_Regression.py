@@ -101,9 +101,9 @@ def tfidf_train_validation_by_batch():
                     final_validation_acc = accuracy_score(y_val, model.predict(X_val_tfidf))
                     # stored but not looked at; allows us to not rerun once we find the best hyperparameters
                     final_test_acc = accuracy_score(y_test, model.predict(X_test_tfidf))
-                    final_classification_report_training = classification_report(y_train, model.predict(X_train_tfidf))
-                    final_classification_report_validation = classification_report(y_val, model.predict(X_val_tfidf))
-                    final_classification_report_test = classification_report(y_test, model.predict(X_test_tfidf))
+                    final_classification_report_training = classification_report(y_train, model.predict(X_train_tfidf), digits=4)
+                    final_classification_report_validation = classification_report(y_val, model.predict(X_val_tfidf), digits=4)
+                    final_classification_report_test = classification_report(y_test, model.predict(X_test_tfidf), digits=4)
                     final_hyperparameters["maxFeature"] = maxFeature
                     final_hyperparameters["ngramRange"] = ngramRange
                     final_hyperparameters["maxDf"] = maxDf
