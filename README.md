@@ -110,5 +110,10 @@ We also have concerns over deployment and misuse. If the model is deployed, ther
 Our model was maily limited by the data, as the corpora are old, and the share of phishing and spam emails are inconsistent across the corpora, resulting in partly confounded labels on the corpora. The sender domain is available for only four of the six corpora, and some addresses in SpamAssassin were replaced with spamassassin.taint.org by its maintainers, which may affect sender-based results. Each configuration was also only trained once with a single seed, so differences of about 0.001 in F1 are due to run-to-run variation. Additionally, the baseline was compared only on the random split, not across corpora. Finally, the model sees only the subject, body, and sender domain, so it cannot use headers or attachments, and it only sees links as text in the body, and it handles only English text up to 512 tokens. Future extensions could include evaluation on newer and LLM-generated phishing, testing with adversarial rewrites, and combining the text with header and URL features, as proposed by Kyaw et al. (2026).
 
 ## Authors
-    - description of how work was split
+
+- **Eric Gao:** Set up the repository and wrote the initial data preparation script. Ran the stop word experiments, including training the subject + body model on all six corpora. Helped write the final paper.
+- **Shiren Lu:** Extended the data preparation with the sender dataset and additional cleaning. Moved the training code into a shared, reusable script, and ran the sender domain experiments and hyperparameter tuning. Helped write the final paper.
+- **Jackson Wen:** Wrote the original DistilBERT training notebook. Ran the single-corpus experiments that test how well the model generalizes to other corpora, including different batch sizes, learning rates, and numbers of epochs. Helped write the final paper.
+- **Kairui Yang:** Wrote the README. Helped run and record results for the hyperparameter tuning, and worked on the final paper.
+- **Wesley Zhang:** Implemented and tuned the TF-IDF and logistic regression baseline and plotted its training curves. Helped write the final paper.
 
