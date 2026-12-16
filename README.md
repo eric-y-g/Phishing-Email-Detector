@@ -1,6 +1,6 @@
 # Phishing Email Detector
 
-<!-- CSC413 project: fine-tuned DistilBERT vs. a TF-IDF baseline for phishing email detection.
+CSC413 project: fine-tuned DistilBERT vs. a TF-IDF baseline for phishing email detection.
 
 to prepare data run:
 ```bash
@@ -16,9 +16,7 @@ The source is the [Kaggle phishing email dataset](https://www.kaggle.com/dataset
 - `Data/prepared/sender/`: the 4 corpora with sender info (domain only)
 
 to train, import `src/train.py` from a notebook in `src/`, e.g. `src/sender_ablation.ipynb`.
-Results go to `Data/results/`. -->
-
-<!--the stuff above doesn't matter -->
+Results go to `Data/results/`.
 
 ## Introduction
 
@@ -91,7 +89,7 @@ The highest learning rate, 5e-5, was unstable: its validation F1 went up and dow
 
 Evaluation metrics used are precision, recall, and F1 score. Precision is the share of emails that are correctly flagged as phishing or spam. Recall is the share of phishing and spam emails that are actually caught by the model. F1 is the harmonic mean of the precision and recall, so it is high only when precision and recall are both high. Low precision means legitimate mail is being blocked, and low recall means harmful mail is passing through.
 
-We found that the correct classification of phishing emails mainly rely on the subject and body. An F1 score of 0.993 was reached for all corpora with the subject and body, and removing stop words lowers this slightly to 0.991. Removing stop words also doubled the number of false negatives (71 versus 35). This could be due to noise, or because DistilBERT is pretrained on natural language that includes stop words. Regardless, it seems that including stop words contributes useful information.
+We found that the correct classification of phishing emails mainly rely on the subject and body. An F1 score of 0.993 was reached for all corpora with the subject and body, and removing stop words lowers this slightly to 0.991. Removing stop words also doubled the number of false negatives (71 versus 35). This could be due to noise, or because DistilBERT is pretrained on natural language that includes stop words. Since the difference in F1 is only about 0.001, we cannot conclude that stop words make a meaningful difference.
 
 We also found that training models on a single corpus does not transfer well to emails from other corpora. Within their own corpus, F1 scores ranges from 0.975 to 0.997, but drops between 0.719 and 0.808 when tested on the other five. When trained on all six corpora, the F1 score reaches 0.993, but it doesn't demonstrate how well it would generalize since it includes all corpora. However, we did find that the performance of a model would also depend on the corpus it was trained on rather than the number of emails. The model trained on the largest set CEAS (25,221 emails) had the worst performance, where the Ling model, trained on just 2000 emails, outperforms it. It is also important to note that the direction of the errors also differs depending on the corpora used in training. The CEAS model misses 39% of phishing and spam on the other corpora, with a recall or 0.605, while the Enron and Ling models suffer from a high false positive rate, having very low precision scores. This could be due to the fact that the CEAS data comes from a single challenge in 2008, which only includes a narrow range of what phishing and spam looks like.
 
@@ -103,13 +101,13 @@ Overall, when comparing DistilBERT and TF-IDF, we can see that DistilBERT's F1 s
 
 ## Ethical Considerations
 
-We have a few main ethical concerns. Firstly, there is the concern of data privacy and and consent. Although our data comes from a public dataset built from exisiting corpora, the Enron corpus is the main concern, since the consent was not given to be used in research. The messages were made public, since the U.S. Federal Energy Regulatory Commission (FERC) released them in 2003 as part of its investigation of Enron. FERC reviewed the release and removed some material after concerns were raised, but many records are still available for our use (since the corpus predates modern privacy expectations). Therefore, we only use the Enron emails as a source of legitimate mail for phishing and spam detection. The version in our dataset contains only the subject, body, and label, with no sender or recipient fields, and we do not attempt to identify, profile, or contact any individual.
+We have a few main ethical concerns. Firstly, there is the concern of data privacy and and consent. Although our data comes from a public dataset built from exisiting corpora, the Enron corpus is the main concern, since the consent was not given to be used in research. The messages were made public, since the U.S. Federal Energy Regulatory Commission (FERC) released them in 2003 as part of its investigation of Enron. FERC reviewed the release and removed some material after concerns were raised, but many records are still available for our use (since the corpus predates modern privacy expectations). Therefore, we only use the Enron emails, which include both legitimate and phishing or spam messages, to train and test phishing and spam detection. The version in our dataset contains only the subject, body, and label, with no sender or recipient fields, and we do not attempt to identify, profile, or contact any individual.
 
 Another concern is with regards to corpora with sender information. The CEAS, Nazario, Nigerian Fraud, and SpamAssassin corpora all record the sender and recipient addresses. Although these were built from donated messages and public forums, we additionally limited the model input to the sender’s domain, and discarded the display name and recipient.
 
 We also have concerns over deployment and misuse. If the model is deployed, there could be false positives on legitimate mail, such as a job offers, a bank notices, or a government letters, which would harm the recipient. The model also harms senders writers whose non-native phrasing resembles phishing. On the other hand, false negatives lets a phishing email through, and a filter that is believed to be reliable can make the missed message seem more trustworthy than it would have been without the filter. Our corpora are also old, so we expect more missed phishing on modern or language-model-written messages than our results suggest. A deployed model would also need to read the content of private mail, which raises its own privacy concerns. Additionally, attackers can easily use our results as guides to test ways to bypass the filter.
 
-Our model was maily limited by the data, as the corpora are old, and the share of phishing and spam emails are inconsistent across the corpora, resulting in partly confounded labels on the corpora. The sender domain is available for only four of the six corpora, and some addresses in SpamAssassin were replaced with spamassassin.taint.org by its maintainers, which may affect sender-based results. Each configuration was also only trained once with a single seed, so differences of about 0.001 in F1 are due to run-to-run variation. Additionally, the baseline was compared only on the random split, not across corpora. Finally, the model sees only the subject, body, and sender domain, so it cannot use headers, links, or attachments, and it handles only English text up to 512 tokens. Future extensions could include evaluation on newer and LLM-generated phishing, testing with adversarial rewrites, and combining the text with header and URL features, as proposed by Kyaw et al. (2026).
+Our model was maily limited by the data, as the corpora are old, and the share of phishing and spam emails are inconsistent across the corpora, resulting in partly confounded labels on the corpora. The sender domain is available for only four of the six corpora, and some addresses in SpamAssassin were replaced with spamassassin.taint.org by its maintainers, which may affect sender-based results. Each configuration was also only trained once with a single seed, so differences of about 0.001 in F1 are due to run-to-run variation. Additionally, the baseline was compared only on the random split, not across corpora. Finally, the model sees only the subject, body, and sender domain, so it cannot use headers or attachments, and it only sees links as text in the body, and it handles only English text up to 512 tokens. Future extensions could include evaluation on newer and LLM-generated phishing, testing with adversarial rewrites, and combining the text with header and URL features, as proposed by Kyaw et al. (2026).
 
 ## Authors
     - description of how work was split
