@@ -89,11 +89,38 @@ The highest learning rate, 5e-5, was unstable: its validation F1 went up and dow
 
 Evaluation metrics used are precision, recall, and F1 score. Precision is the share of emails that are correctly flagged as phishing or spam. Recall is the share of phishing and spam emails that are actually caught by the model. F1 is the harmonic mean of the precision and recall, so it is high only when precision and recall are both high. Low precision means legitimate mail is being blocked, and low recall means harmful mail is passing through.
 
-We found that the correct classification of phishing emails mainly rely on the subject and body. An F1 score of 0.993 was reached for all corpora with the subject and body, and removing stop words lowers this slightly to 0.991. Removing stop words also doubled the number of false negatives (71 versus 35). This could be due to noise, or because DistilBERT is pretrained on natural language that includes stop words. Since the difference in F1 is only about 0.001, we cannot conclude that stop words make a meaningful difference.
+We found that the correct classification of phishing emails mainly rely on the subject and body. An F1 score of 0.993 was reached for all corpora with the subject and body, and removing stop words lowers this slightly to 0.991. Removing stop words also doubled the number of false negatives (71 versus 35). This could be due to noise, or because DistilBERT is pretrained on natural language that includes stop words. Since the difference in F1 is only about 0.001, we cannot conclude that stop words make a meaningful difference. Table 1 shows the main F1 score results.
 
-We also found that training models on a single corpus does not transfer well to emails from other corpora. Within their own corpus, F1 scores ranges from 0.975 to 0.997, but drops between 0.719 and 0.808 when tested on the other five. When trained on all six corpora, the F1 score reaches 0.993, but it doesn't demonstrate how well it would generalize since it includes all corpora. However, we did find that the performance of a model would also depend on the corpus it was trained on rather than the number of emails. The model trained on the largest set CEAS (25,221 emails) had the worst performance, where the Ling model, trained on just 2000 emails, outperforms it. It is also important to note that the direction of the errors also differs depending on the corpora used in training. The CEAS model misses 39% of phishing and spam on the other corpora, with a recall or 0.605, while the Enron and Ling models suffer from a high false positive rate, having very low precision scores. This could be due to the fact that the CEAS data comes from a single challenge in 2008, which only includes a narrow range of what phishing and spam looks like.
+**Table 1:** Test-set errors, accuracy, and F1 score of the fine-tuned DistilBERT for each input combination on the random split. FP: legitimate emails flagged as phishing or spam; FN: phishing or spam emails missed.
 
-On the sender subset, we found that including the sender domain increases the F1 score from 0.996 to 0.997, which isn't a significant gain. The model trained only on the sender domains seemed to perform well with an accuracy of 0.900 and an F1 score of 0.905. However, when testing on unseen data, it incorrectly flagged 69% or legitimate emails as phishing or spam. Even on domains that appeared with both labels, such as gmail.com, it misses 45% of the phishing and spam emails. This suggests that the model is only memorizing domains rather than learning features, which reflects how the data was structured, having legitimate senders reusing the same domains, while phishers change their domains often. As a result, unfamiliar domains themselves become a strong sign of phishing or spam, so we conclude that including sender’s domain provides no meaningful advantage, and that the subject and body alone gives the most reliable model.
+| Test set | Input | FP | FN | Accuracy | F1 |
+|---|---|---|---|---|---|
+| All six corpora (11,834 emails) | Subject + body | 51 | 35 | 0.993 | 0.993 |
+| All six corpora (11,834 emails) | Subject + body, stop words removed | 31 | 71 | 0.991 | 0.991 |
+| Sender subset (6,848 emails) | Sender domain only | 338 | 350 | 0.900 | 0.905 |
+| Sender subset (6,848 emails) | Subject + body | 21 | 6 | 0.996 | 0.996 |
+| Sender subset (6,848 emails) | Sender domain + subject + body | 11 | 14 | 0.996 | 0.997 |
+
+We also found that training models on a single corpus does not transfer well to emails from other corpora. Within their own corpus, F1 scores ranges from 0.975 to 0.997, but drops between 0.719 and 0.808 when tested on the other five. When trained on all six corpora, the F1 score reaches 0.993, but it doesn't demonstrate how well it would generalize since it includes all corpora. However, we did find that the performance of a model would also depend on the corpus it was trained on rather than the number of emails. The model trained on the largest set CEAS (25,221 emails) had the worst performance, where the Ling model, trained on just 2000 emails, outperforms it. It is also important to note that the direction of the errors also differs depending on the corpora used in training. The CEAS model misses 39% of phishing and spam on the other corpora, with a recall or 0.605, while the Enron and Ling models suffer from a high false positive rate, having very low precision scores. This could be due to the fact that the CEAS data comes from a single challenge in 2008, which only includes a narrow range of what phishing and spam looks like. Table 2 shows the corpus specific results.
+
+**Table 2:** DistilBERT trained on one corpus, tested on that corpus and on the other five. Near-perfect scores on the training corpus drop to 0.72–0.81 F1 on the others.
+
+| Training corpus | Train emails | Same corpus F1 | Other corpora precision | Other corpora recall | Other corpora F1 |
+|---|---|---|---|---|---|
+| CEAS | 25,221 | 0.997 | 0.888 | 0.605 | 0.719 |
+| Enron | 20,591 | 0.994 | 0.615 | 0.992 | 0.759 |
+| Ling | 2,000 | 0.985 | 0.668 | 0.897 | 0.766 |
+| SpamAssassin | 4,063 | 0.975 | 0.869 | 0.756 | 0.808 |
+| All six corpora | 55,254 | 0.993 | – | – | – |
+
+On the sender subset, we found that including the sender domain increases the F1 score from 0.996 to 0.997, which isn't a significant gain. The model trained only on the sender domains seemed to perform well with an accuracy of 0.900 and an F1 score of 0.905. However, when testing on unseen data, it incorrectly flagged 69% or legitimate emails as phishing or spam. Even on domains that appeared with both labels, such as gmail.com, it misses 45% of the phishing and spam emails. This suggests that the model is only memorizing domains rather than learning features, which reflects how the data was structured, having legitimate senders reusing the same domains, while phishers change their domains often. As a result, unfamiliar domains themselves become a strong sign of phishing or spam, so we conclude that including sender’s domain provides no meaningful advantage, and that the subject and body alone gives the most reliable model. Table 3 shows the results of the sender only model.
+
+**Table 3:** Accuracy of the sender-only model on the sender-subset test set, by whether the sender domain appeared in training.
+
+| Sender domain in training | Legitimate | Phishing or spam |
+|---|---|---|
+| Seen | 0.935 | 0.859 |
+| Unseen | 0.307 | 0.951 |
 
 When comparing DistilBERT and TF-IDF, we found that DistilBERT's improvements mainly lies in its higher recall. False negatives were greatly reduced from 481. This is possibly due to DistilBERT being able to capture contextual characteristics that frequency alone has difficulty capturing.
 
@@ -116,4 +143,3 @@ Our model was maily limited by the data, as the corpora are old, and the share o
 - **Jackson Wen:** Wrote the original DistilBERT training notebook. Ran the single-corpus experiments that test how well the model generalizes to other corpora, including different batch sizes, learning rates, and numbers of epochs. Helped write the final paper.
 - **Kairui Yang:** Wrote the README. Helped run and record results for the hyperparameter tuning, and worked on the final paper.
 - **Wesley Zhang:** Implemented and tuned the TF-IDF and logistic regression baseline and plotted its training curves. Helped write the final paper.
-
