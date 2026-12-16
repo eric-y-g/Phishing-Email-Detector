@@ -56,7 +56,6 @@ The following two examples show how our model performs on 2 REAL examples from t
 
 We used the Phishing Email Dataset on Kaggle [Alam, 2024](https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset). This dataset combines six public corpora (Enron,
 Ling, CEAS, Nazario, Nigerian Fraud, and SpamAssassin) into a single labelled set.  
-    - provide summary statistics of the data to help interpret results (similar to proposal)
 
 Due to privacy concerns, we omit email addresses and only use the domain of the sender address. This extends to any email addresses that appear in the message body, such as reply chains or unsubscribe instructions. Additionally, HTML tags were also stripped from the email bodies since those do not contribute to the actual contents of the message.
 
