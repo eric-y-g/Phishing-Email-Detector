@@ -1,6 +1,6 @@
 # Phishing Email Detector
 
-CSC413 project: fine-tuned DistilBERT vs. a TF-IDF baseline for phishing email detection.
+<!-- CSC413 project: fine-tuned DistilBERT vs. a TF-IDF baseline for phishing email detection.
 
 to prepare data run:
 ```bash
@@ -16,44 +16,70 @@ The source is the [Kaggle phishing email dataset](https://www.kaggle.com/dataset
 - `Data/prepared/sender/`: the 4 corpora with sender info (domain only)
 
 to train, import `src/train.py` from a notebook in `src/`, e.g. `src/sender_ablation.ipynb`.
-Results go to `Data/results/`.
+Results go to `Data/results/`. -->
 
 <!--the stuff above doesn't matter -->
 
-<!-- Introduction -->
+## Introduction
 
-<!-- Model: 
+This project aims to understand how different combinations of email content contributes to the effectiveness of classifying phishing emails. Using fine-tuned DistilBERT, we train and compare models that only include the message body and subject against models that additionally include the domain to determine if the classification of phishing emails improves. We also compare fine-tuned DistilBERT versus a TF-IDF baseline for phishing email detection.
+
+## Model
+
     - figure/diagram of model architecture (show steps involved in computing forward pass)
-    - count the # of parameters in the model, and a description of where the parameters come from
+
+The model has about 67.0 million trainable parameters: roughly 23.8 million in the token and position embeddings, 42.5 million in the six Transformer layers (attention and feed-forward weights), and 0.6 million in the classification head.
+
     - examples of how model performs on 2 REAL examples from the test set
         - 1 successful example
         - 1 unsuccessful example
--->
 
-<!-- Data:
-    - describe source of data
+## Data
+
+We used the Phishing Email Dataset on Kaggle [Alam, 2024](https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset). This dataset combines six public corpora (Enron,
+Ling, CEAS, Nazario, Nigerian Fraud, and SpamAssassin) into a single labelled set.  
     - provide summary statistics of the data to help interpret results (similar to proposal)
-    - describe how the data was transformed (augmentation, cleaning, etc.)
-    - if appropriate to the project, describe how train/val/test sets were split
--->
 
-<!-- Training:
+Due to privacy concerns, we omit email addresses and only use the domain of the sender address. This extends to any email addresses that appear in the message body, such as reply chains or unsubscribe instructions. Additionally, HTML tags were also stripped from the email bodies since those do not contribute to the actual contents of the message. 
+
+Stop words such as "the" and "that" are kept since DistilBERT still uses them as context due to the way it is pretrained on natural language. 
+
+Creating input sequences for emails with sender addresses require a bit more work. Since we are using the sender domain as part of the input, we first tokenize the sender domain with DistilBERT’s pretrained tokenizer, then pad it to 30 tokens. This sets the first 30 tokens of the input to the sender domains, and allows the model to learn separate features for them. A separator token is then used, followed by the remaining tokenized subject and body. Note that emails with no sender address or unparseable domains are excluded from the sender experiment, which leaves us a total of 45,362 emails (CEAS 35,101, Nazario 1,520, Nigerian Fraud 2,943, and SpamAssassin 5,798). 
+
+After duplicates are removed, the data is split into training, validation, and test sets with a 70/15/15 ratio (55,254, 11,836, and 11,834 emails). To ensure the distribution of corpora and phishing emails within each corpus is approximately even, the split was also stratified by the corpus and label. Emails generated from the same template are kept in the same set to ensure very similar messages wont appear in both training and test data. We use the same procedure on the sender subset, giving 31,730, 6,784, and 6,848 emails.
+
+
+## Training
+
     - show training curve for final model
-    - description of how hyperparameters were tuned
--->
 
-<!-- Results:
-    - describe the quantitative measure used to evaluate the result
-    - describe the quantitative AND qualitative results
+We fine-tune distilbert-base-uncased with a batch size of 8, and a maximum sequence length of 512 tokens. We minimize the cross-entropy loss with AdamW ($\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$), using a constant learning rate of $2\times10^{-5}$ with no warmup or decay. Models on the random split are trained for 3 epochs.
+
+## Results
+
+Evaluation metrics used are precision, recall, and F1 score. Precision is the share of emails that are correctly flagged as phishing or spam. Recall is the share of phishing and spam emails that are actually caught by the model. F1 is the harmonic mean of the precision and recall, so it is high only when precision and recall are both high. Low precision means legitimate mail is being blocked, and low recall means harmful mail is passing through.
+
+We found that the correct classification of phishing emails mainly rely on the subject and body. An F1 score of 0.993 was reached for all corpora with the subject and body, and removing stop words lowers this slightly to 0.991. Removing stop words also doubled the number of false negatives (71 versus 35). This could be due to noise, or because DistilBERT is pretrained on natural language that includes stop words. Regardless, it seems that including stop words contributes useful information.
+
+We also found that training models on a single corpus does not transfer well to emails from other corpora. Within their own corpus, F1 scores ranges from 0.975 to 0.997, but drops between 0.719 and 0.808 when tested on the other five. When trained on all six corpora, the F1 score reaches 0.993, but it doesn't demonstrate how well it would generalize since it includes all corpora. However, we did find that the performance of a model would also depend on the corpus it was trained on rather than the number of emails. The model trained on the largest set CEAS (25,221 emails) had the worst performance, where the Ling model, trained on just 2000 emails, outperforms it. It is also important to note that the direction of the errors also differs depending on the corpora used in training. The CEAS model misses 39% of phishing and spam on the other corpora, with a recall or 0.605, while the Enron and Ling models suffer from a high false positive rate, having very low precision scores. This could be due to the fact that the CEAS data comes from a single challenge in 2008, which only includes a narrow range of what phishing and spam looks like.
+
+On the sender subset, we found that including the sender domain increases the F1 score from 0.996 to 0.997, which isn't a significant gain. The model trained only on the sender domains seemed to perform well with an accuracy of 0.900 and an F1 score of 0.905. However, when testing on unseen data, it incorrectly flagged 69% or legitimate emails as phishing or spam. Even on domains that appeared with both labels, such as gmail.com, it misses 45% of the phishing and spam emails. This suggests that the model is only memorizing domains rather than learning features, which reflects how the data was structured, having legitimate senders reusing the same domains, while phishers change their domains often. As a result, unfamiliar domains themselves become a strong sign of phishing or spam, so we conclude that including sender’s domain provides no meaningful advantage, and that the subject and body alone gives the most reliable model.
+
+When comparing DistilBERT and TF-IDF, we found that DistilBERT's improvements mainly lies in its higher recall. False negatives were greatly reduced from 481. This is possibly due to DistilBERT being able to capture contextual characteristics that frequency alone has difficulty capturing.
+
     - justification that the implemented method performed reasonable, given the difficulty of the problem
         - OR a hypothesis on why it doesn't
--->
 
-<!-- Ethical Cosndieration:
-    - description of a use of this system that could raise ethical issues
-        - are there limitations to the model, or training data? 
--->
 
-<!-- Authors:
+## Ethical Considerations
+
+We have a few main ethical concerns. Firstly, there is the concern of data privacy and and consent. Although our data comes from a public dataset built from exisiting corpora, the Enron corpus is the main concern, since the consent was not given to be used in research. The messages were made public, since the U.S. Federal Energy Regulatory Commission (FERC) released them in 2003 as part of its investigation of Enron. FERC reviewed the release and removed some material after concerns were raised, but many records are still available for our use (since the corpus predates modern privacy expectations). Therefore, we only use the Enron emails as a source of legitimate mail for phishing and spam detection. The version in our dataset contains only the subject, body, and label, with no sender or recipient fields, and we do not attempt to identify, profile, or contact any individual.
+
+Another concern is with regards to corpora with sender information. The CEAS, Nazario, Nigerian Fraud, and SpamAssassin corpora all record the sender and recipient addresses. Although these were built from donated messages and public forums, we additionally limited the model input to the sender’s domain, and discarded the display name and recipient.
+
+We also have concerns over deployment and misuse. If the model is deployed, there could be false positives on legitimate mail, such as a job offers, a bank notices, or a government letters, which would harm the recipient. The model also harms senders writers whose non-native phrasing resembles phishing. On the other hand, false negatives lets a phishing email through, and a filter that is believed to be reliable can make the missed message seem more trustworthy than it would have been without the filter. Our corpora are also old, so we expect more missed phishing on modern or language-model-written messages than our results suggest. A deployed model would also need to read the content of private mail, which raises its own privacy concerns. Additionally, attackers can easily use our results as guides to test ways to bypass the filter.
+
+Our model was maily limited by the data, as the corpora are old, and the share of phishing and spam emails are inconsistent across the corpora, resulting in partly confounded labels on the corpora. The sender domain is available for only four of the six corpora, and some addresses in SpamAssassin were replaced with spamassassin.taint.org by its maintainers, which may affect sender-based results. Each configuration was also only trained once with a single seed, so differences of about 0.001 in F1 are due to run-to-run variation. Additionally, the baseline was compared only on the random split, not across corpora. Finally, the model sees only the subject, body, and sender domain, so it cannot use headers, links, or attachments, and it handles only English text up to 512 tokens. Future extensions could include evaluation on newer and LLM-generated phishing, testing with adversarial rewrites, and combining the text with header and URL features, as proposed by Kyaw et al. (2026).
+
+## Authors
     - description of how work was split
--->
